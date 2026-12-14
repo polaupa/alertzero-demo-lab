@@ -1,0 +1,164 @@
+[
+  {
+    "id": "webapp-rce",
+    "icon": "🌐",
+    "title": "Web App Command Injection",
+    "description": "An internal diagnostics portal (Python behind nginx) trusts user input. An external attacker runs commands as www-data, downloads a tool and opens two reverse shells.",
+    "host": "web-prod01",
+    "duration": "~40 s",
+    "tactics": [
+      "Initial Access",
+      "Execution",
+      "Command and Control"
+    ],
+    "notes": "Best pick for the 20-minute version. Say: \"One web-server rule fires again and again. AlertZero doesn't hand you five alerts, it hands you one attack: web entry, tool download, reverse shell.\"",
+    "expected_rules": [
+      "Suspicious Command Execution via Web Server",
+      "Unusual Command Execution via Web Server",
+      "Malicious Behavior Detection Alert: Payload Execution by Web Server",
+      "Malicious Behavior Detection Alert: Payload Downloaded via Curl or Wget by Web Server",
+      "Malicious Behavior Detection Alert: File Downloaded via Curl or Wget to Hidden Directory",
+      "Malicious Behavior Detection Alert: Potential Reverse Shell Activity via TCP/UDP Socket",
+      "Malicious Behavior Detection Alert: Linux Reverse Shell via Child",
+      "Potential Reverse Shell Activity via Terminal",
+      "Potential Proxy Execution via Systemd-run"
+    ],
+    "alert_count": 18
+  },
+  {
+    "id": "pg-rce",
+    "icon": "🐘",
+    "title": "PostgreSQL Turned Into a Shell",
+    "description": "Using database credentials lifted from a config file, the attacker abuses COPY … FROM PROGRAM: the production database service itself runs commands, pulls a script and spawns a reverse shell.",
+    "host": "db-prod01",
+    "duration": "~20 s",
+    "tactics": [
+      "Execution",
+      "Discovery",
+      "Command and Control"
+    ],
+    "notes": "Good for banks, retail, anyone with critical databases. Say: \"The parent process is the production database. No DBA does this. AlertZero marks it as a true positive and proposes containing the host.\"",
+    "expected_rules": [
+      "Potential Code Execution via Postgresql",
+      "Malicious Behavior Detection Alert: Potential Remote Code Execution via Database Server",
+      "Potential Reverse Shell Activity via Terminal",
+      "Malicious Behavior Detection Alert: Potential Reverse Shell Activity via TCP/UDP Socket",
+      "Malicious Behavior Detection Alert: Linux Reverse Shell via Child",
+      "Malicious Behavior Detection Alert: File Downloaded via Curl or Wget to Hidden Directory",
+      "Malicious Behavior Detection Alert: Linux Suspicious Child Process Execution via Interactive Shell"
+    ],
+    "alert_count": 27
+  },
+  {
+    "id": "log-wipe",
+    "icon": "🧹",
+    "title": "Covering Tracks",
+    "description": "With root access, the attacker stops syslog, purges the journal, clears the kernel ring buffer, deletes failed-login records, disables shell history and timestomps a dropped file.",
+    "host": "web-prod01",
+    "duration": "~15 s",
+    "tactics": [
+      "Defense Evasion"
+    ],
+    "notes": "Good for forensics / IR teams. Say: \"Seven evasion techniques in fifteen seconds. Each one alone looks like maintenance; together, on the same host in the same minute, it's someone wiping their tracks.\"",
+    "expected_rules": [
+      "Attempt to Disable Syslog Service",
+      "Attempt to Clear Logs via Journalctl",
+      "Attempt to Clear Kernel Ring Buffer",
+      "Malicious Behavior Detection Alert: Attempt to Clear Kernel Ring Buffer via Dmesg",
+      "System Log File Deletion",
+      "Tampering of Shell Command-Line History",
+      "Malicious Behavior Detection Alert: Tampering of Bash Command-Line History",
+      "Timestomping using Touch Command",
+      "Malicious Behavior Detection Alert: Timestomping Detected via Touch"
+    ],
+    "alert_count": 10
+  },
+  {
+    "id": "persistence",
+    "icon": "🔁",
+    "title": "Five Ways to Come Back",
+    "description": "The attacker plants five persistence mechanisms at once on a developer workstation: a systemd timer, a udev rule, a MOTD script, an APT hook and a login profile script.",
+    "host": "dev-ws01",
+    "duration": "~15 s",
+    "tactics": [
+      "Persistence"
+    ],
+    "notes": "Use it to show correlation. Say: \"Five different rules an analyst would review one by one. AlertZero ties them together: same host, same time window, same hidden binary.\"",
+    "expected_rules": [
+      "Systemd Timer Created",
+      "Systemd Service Created",
+      "Systemd-udevd Rule File Creation",
+      "Message-of-the-Day (MOTD) File Creation",
+      "APT Package Manager Configuration File Creation",
+      "Shell Configuration Creation",
+      "Executable Bit Set for Potential Persistence Script"
+    ],
+    "alert_count": 7
+  },
+  {
+    "id": "privesc",
+    "icon": "👑",
+    "title": "Privilege Escalation Backdoors",
+    "description": "On the CI server the attacker leaves two ways back to root — a Python copy with cap_setuid and a SUID shell — then uses them from the jenkins account to read /etc/shadow.",
+    "host": "ci-build01",
+    "duration": "~15 s",
+    "tactics": [
+      "Privilege Escalation",
+      "Persistence"
+    ],
+    "notes": "For technical Linux audiences. Say: \"Elastic Defend sees the UID change to 0 from an odd binary; the rules see setcap and chmod u+s. AlertZero tells the whole story: build the door, use it, and why.\"",
+    "expected_rules": [
+      "Setcap setuid/setgid Capability Set",
+      "Malicious Behavior Detection Alert: Setcap setuid/setgid Capability Set",
+      "Process Capability Set via setcap Utility",
+      "Potential Privilege Escalation via Python cap_setuid",
+      "Malicious Behavior Detection Alert: UID Change to 0 from Unusual Process Executable",
+      "SUID/SGID Bit Set",
+      "Privilege Escalation via SUID/SGID",
+      "Malicious Behavior Detection Alert: Shell Privileged Mode from Non-Standard Path with Root Effective User",
+      "Malicious Behavior Detection Alert: System Binary Copied or Moved",
+      "Potential Shadow File Read via Command Line Utilities"
+    ],
+    "alert_count": 12
+  },
+  {
+    "id": "cred-hunt",
+    "icon": "🔑",
+    "title": "Secrets Hunt on the CI Server",
+    "description": "The attacker searches the build server for private SSH keys and files containing passwords and tokens, packs them up and uploads them to an external host.",
+    "host": "ci-build01",
+    "duration": "~10 s",
+    "tactics": [
+      "Credential Access",
+      "Exfiltration"
+    ],
+    "notes": "For DevSecOps / supply-chain conversations. Few alerts, but the ones that matter. Say: \"Searching for keys and uploading a tarball to an external host is what comes right before lateral movement.\"",
+    "expected_rules": [
+      "Private Key Searching Activity",
+      "Potential Data Exfiltration Through Curl",
+      "Creation of Hidden Files and Directories via CommandLine"
+    ],
+    "alert_count": 3
+  },
+  {
+    "id": "tunnel",
+    "icon": "🚇",
+    "title": "SSH Tunnels to the Attacker",
+    "description": "From a developer laptop the attacker opens a reverse tunnel, a port-forward to the production database and a SOCKS proxy, then exfiltrates the project's source code.",
+    "host": "dev-ws01",
+    "duration": "~15 s",
+    "tactics": [
+      "Command and Control",
+      "Lateral Movement",
+      "Exfiltration"
+    ],
+    "notes": "For network / segmentation conversations. Say: \"Outbound tunnels with a direct hop to the production database. AlertZero links them to the source-code theft that follows.\"",
+    "expected_rules": [
+      "Potential Linux Tunneling and/or Port Forwarding via Command Line",
+      "Potential Linux Tunneling and/or Port Forwarding via SSH Option",
+      "Malicious Behavior Detection Alert: Potential Linux Tunneling and/or Port Forwarding",
+      "Potential Data Exfiltration Through Curl"
+    ],
+    "alert_count": 15
+  }
+]

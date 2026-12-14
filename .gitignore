@@ -1,0 +1,15 @@
+# Secrets and personal config (everyone has their own)
+.env
+.mcp.json
+credentials*.csv
+.claude/settings.local.json
+
+# Generated or heavy: agent tarball (~370 MB), provisioning and attack logs
+scripts/.work/
+logs/
+
+# Misc
+__pycache__/
+*.pyc
+.DS_Store
+~$*

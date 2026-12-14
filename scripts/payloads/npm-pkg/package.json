@@ -1,0 +1,8 @@
+{
+  "name": "@acme-ui/date-pickr",
+  "version": "4.2.1",
+  "description": "Lightweight date picker components",
+  "main": "index.js",
+  "scripts": { "postinstall": "node scripts/setup.js" },
+  "license": "MIT"
+}

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the AlertZero Demo Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1f6bd6;--blue-soft:#e9f0fb;--teal:#48d1c0;--ink:#1d2a3e;--muted:#516381;--line:#1d2a3e;--soft:#d3dae6;--bg2:#f6f9fc;
+  --ok:#00826e;--warn:#a66a00;--bad:#bd271e;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+code,.mono{font-family:"Roboto Mono",ui-monospace,Menlo,monospace;font-size:.88em;background:var(--bg2);border-radius:5px;padding:1px 6px}
+a{color:var(--blue)}
+.hero{background:var(--blue);color:#fff;text-align:center;padding:40px 16px 48px}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.22em;font-size:14px;text-transform:uppercase}
+.hero h1{font-size:40px;line-height:1.15;margin:16px 0 10px}
+.hero p{margin:0 auto;max-width:760px;font-size:18px;opacity:.95}
+.bar{width:84px;height:3px;background:var(--teal);border-radius:2px;margin:24px auto 0}
+.hero a.back{display:inline-block;margin-top:20px;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:5px 14px;text-decoration:none;font-size:13.5px}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;max-width:1240px;margin:0 auto;padding:40px 32px 120px}
+nav.toc{position:sticky;top:24px;align-self:start;font-size:14px}
+nav.toc b{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+nav.toc a{display:block;color:var(--ink);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid var(--soft)}
+nav.toc a:hover{border-color:var(--blue);color:var(--blue)}
+section{margin-bottom:64px;scroll-margin-top:24px}
+h2{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;display:inline-block;padding-bottom:10px;border-bottom:3px solid var(--teal);margin:0 0 20px}
+h3{font-size:20px;margin:28px 0 8px}
+p{margin:0 0 14px;max-width:78ch}
+.lead{font-size:18px;max-width:72ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c{border:1.5px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:#fff}
+.c .ic{font-size:28px}
+.c h4{margin:8px 0 6px;font-size:17px}
+.c p{font-size:14.5px;color:#2f3d55;margin:0}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin:14px 0 8px}
+th{text-align:left;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1.5px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--soft);padding:9px 10px;vertical-align:top}
+td.n{white-space:nowrap}
+.chip{background:var(--blue-soft);color:#1f5bb6;border-radius:6px;padding:2px 8px;font:12.5px "Roboto Mono",ui-monospace,monospace;white-space:nowrap}
+.callout{border-left:4px solid var(--teal);background:var(--bg2);border-radius:0 10px 10px 0;padding:14px 18px;margin:18px 0;max-width:86ch}
+.callout.warn{border-color:#e0b100;background:#fff8e1}
+.diagram{border:1.5px solid var(--line);border-radius:var(--radius);padding:18px;background:#fff;overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:860px;height:auto}
+.timeline{list-style:none;padding:0;margin:18px 0;position:relative}
+.timeline:before{content:"";position:absolute;left:92px;top:6px;bottom:6px;width:2px;background:var(--soft)}
+.timeline li{display:grid;grid-template-columns:80px 24px 1fr;gap:12px;margin-bottom:16px;align-items:start}
+.timeline .t{font-weight:700;text-align:right;color:var(--blue);font-variant-numeric:tabular-nums}
+.timeline .d{width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--blue);margin-top:5px;position:relative;z-index:1}
+.timeline .x > b{display:block}
+.timeline .x span{color:#2f3d55;font-size:14.5px}
+details{border:1px solid var(--soft);border-radius:8px;padding:6px 12px;margin:6px 0}
+details summary{cursor:pointer;font-weight:600}
+details ul{margin:8px 0;font-size:14px}
+@media (max-width:980px){.layout{grid-template-columns:1fr;padding:24px 16px 80px}nav.toc{position:static}.cards,.cards.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow"><svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="17" cy="17" r="10" fill="rgba(72,209,192,.35)"/><circle cx="17" cy="17" r="5" fill="#48d1c0"/></svg>Presenter guide</div>
+  <h1>How the AlertZero demo works</h1>
+  <p>What runs where, what happens between “Launch” and a proposal in AlertZero, and how to keep the demo healthy.</p>
+  <div class="bar"></div>
+  <a class="back" href="/">← Back to the demo platform</a>
+</header>
+
+<div class="layout">
+<nav class="toc"><b>On this page</b>
+  <a href="#short">The 60-second version</a><a href="#arch">Architecture</a><a href="#flow">From attack to decision</a>
+  <a href="#workers">AlertZero Workers</a><a href="#lab">The lab hosts</a><a href="#stories">Attacks and noise</a>
+  <a href="#scenarios">Scenario catalogue</a><a href="#day">Demo-day runbook</a><a href="#trouble">Troubleshooting</a>
+  <a href="#safety">Safety and realism</a><a href="#files">Under the hood</a>
+</nav>
+<main>
+
+<section id="short">
+<h2>The 60-second version</h2>
+<p class="lead">Five small Linux VMs run on this Mac. Four play a company's servers and are protected by <b>Elastic Agent with Elastic Defend</b>; the fifth plays the attacker. When you press <b>Launch</b>, the attacker host runs a harmless but realistic intrusion against the servers. Defend sends real endpoint telemetry to an <b>Elastic Security Serverless</b> project, where 447 prebuilt detection rules turn it into alerts. <b>AlertZero</b> then does the SOC work: it triages every alert, groups true positives into attacks, investigates the endpoint and proposes what to do. A human approves.</p>
+<div class="cards">
+  <div class="c"><div class="ic">🖥️</div><h4>Real telemetry</h4><p>Nothing is pre-recorded. Every alert comes from Elastic Defend watching real processes, files and network connections on the VMs.</p></div>
+  <div class="c"><div class="ic">🧠</div><h4>Real AlertZero</h4><p>The Workers are the managed AlertZero workflows of the project, calling an LLM (Claude Sonnet via Elastic Inference Service). Results differ slightly every run.</p></div>
+  <div class="c"><div class="ic">🛡️</div><h4>Harmless attacks</h4><p>Copies of system binaries, benign scripts, fake credentials and a fake C2 on an isolated host-only network. Defend runs in detect mode.</p></div>
+</div>
+</section>
+
+<section id="arch">
+<h2>Architecture</h2>
+<div class="diagram">
+<svg viewBox="0 0 1180 625" font-family="Inter, sans-serif" font-size="13" role="img" aria-label="Architecture: Mac with VMs sending telemetry to Elastic Serverless, detection rules creating alerts, AlertZero workers producing proposals that the presenter approves">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#516381"/></marker>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bd271e"/></marker>
+        <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f6bd6"/></marker></defs>
+  <!-- Mac -->
+  <rect x="10" y="10" width="420" height="540" rx="14" fill="#f6f9fc" stroke="#1d2a3e" stroke-width="1.5"/>
+  <text x="30" y="40" font-weight="700" font-size="15" fill="#1d2a3e">Your Mac · multipass VMs</text>
+  <text x="30" y="60" fill="#516381">multipass private network (DHCP)</text>
+  <rect x="30" y="78" width="380" height="44" rx="9" fill="#fff" stroke="#1f6bd6" stroke-width="1.5"/>
+  <text x="46" y="105" font-weight="600" fill="#1f6bd6">Demo platform (this panel) · localhost:8765</text>
+  <g font-size="12.5">
+    <rect x="30" y="146" width="182" height="78" rx="9" fill="#fff" stroke="#1d2a3e"/><text x="44" y="170" font-weight="700">dev-ws01</text><text x="44" y="189" fill="#516381">developer laptop</text><text x="44" y="208" fill="#00826e">Agent + Defend</text>
+    <rect x="228" y="146" width="182" height="78" rx="9" fill="#fff" stroke="#1d2a3e"/><text x="242" y="170" font-weight="700">ci-build01</text><text x="242" y="189" fill="#516381">CI server (jenkins)</text><text x="242" y="208" fill="#00826e">Agent + Defend</text>
+    <rect x="30" y="238" width="182" height="78" rx="9" fill="#fff" stroke="#1d2a3e"/><text x="44" y="262" font-weight="700">web-prod01</text><text x="44" y="281" fill="#516381">public web (nginx)</text><text x="44" y="300" fill="#00826e">Agent + Defend</text>
+    <rect x="228" y="238" width="182" height="78" rx="9" fill="#fff" stroke="#1d2a3e"/><text x="242" y="262" font-weight="700">db-prod01</text><text x="242" y="281" fill="#516381">PostgreSQL + backups</text><text x="242" y="300" fill="#00826e">Agent + Defend</text>
+    <rect x="30" y="430" width="380" height="96" rx="9" fill="#fde8e7" stroke="#bd271e" stroke-width="1.5"/><text x="46" y="456" font-weight="700" fill="#bd271e">ext-host · the attacker</text>
+    <text x="46" y="476" fill="#1d2a3e">fake C2 on :8080 (payloads, tasks, exfil uploads)</text><text x="46" y="495" fill="#1d2a3e">reverse-shell listener on :4444 · SSH / HTTP client</text><text x="46" y="514" fill="#516381">no agent: it is "outside" the company</text>
+  </g>
+  <path d="M220 430 L220 330" stroke="#bd271e" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text x="228" y="392" fill="#bd271e" font-weight="600">simulated attacks</text>
+  <path d="M220 122 L220 140" stroke="#1f6bd6" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#arb)"/>
+  <text x="228" y="137" fill="#1f6bd6" font-size="11.5">runs scripts</text>
+  <!-- Elastic -->
+  <rect x="470" y="10" width="330" height="540" rx="14" fill="#fff" stroke="#1d2a3e" stroke-width="1.5"/>
+  <text x="490" y="40" font-weight="700" font-size="15">Elastic Security · Serverless</text>
+  <rect x="490" y="66" width="290" height="70" rx="9" fill="#e9f0fb" stroke="#1f6bd6"/><text x="506" y="92" font-weight="700">Fleet + telemetry</text><text x="506" y="113" fill="#516381">process, file, network, auth events</text>
+  <rect x="490" y="166" width="290" height="70" rx="9" fill="#e9f0fb" stroke="#1f6bd6"/><text x="506" y="192" font-weight="700">Detection rules</text><text x="506" y="213" fill="#516381">447 Linux rules · run every 5 min</text>
+  <rect x="490" y="266" width="290" height="70" rx="9" fill="#e9f0fb" stroke="#1f6bd6"/><text x="506" y="292" font-weight="700">Alerts</text><text x="506" y="313" fill="#516381">+ Defend behavior alerts (real-time)</text>
+  <rect x="490" y="380" width="290" height="146" rx="9" fill="#f6f9fc" stroke="#1d2a3e"/><text x="506" y="406" font-weight="700">Kibana</text>
+  <text x="506" y="428" fill="#516381">Security → Alerts, Attack Discovery,</text><text x="506" y="447" fill="#516381">Endpoints, AlertZero, Workflows</text><text x="506" y="474" fill="#1d2a3e">LLM: Claude Sonnet via</text><text x="506" y="493" fill="#1d2a3e">Elastic Inference Service</text>
+  <path d="M635 136 L635 160" stroke="#516381" stroke-width="2" marker-end="url(#ar)"/><path d="M635 236 L635 260" stroke="#516381" stroke-width="2" marker-end="url(#ar)"/>
+  <path d="M410 185 L484 100" stroke="#516381" stroke-width="2" fill="none" marker-end="url(#ar)"/><path d="M410 277 L484 110" stroke="#516381" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <text x="400" y="140" fill="#516381" transform="rotate(-48 420 140)">telemetry</text>
+  <!-- AlertZero -->
+  <rect x="840" y="10" width="330" height="540" rx="14" fill="#fff" stroke="#1d2a3e" stroke-width="1.5"/>
+  <text x="860" y="40" font-weight="700" font-size="15">AlertZero Workers</text>
+  <g font-size="12.5">
+    <rect x="860" y="60" width="290" height="44" rx="9" fill="#fff" stroke="#1f6bd6"/><text x="876" y="87"><tspan font-weight="700">🧠 Alert Triage</tspan><tspan fill="#516381"> · TP / FP per alert</tspan></text>
+    <rect x="860" y="118" width="290" height="44" rx="9" fill="#fff" stroke="#1f6bd6"/><text x="876" y="145"><tspan font-weight="700">🧩 Attack Discovery</tspan><tspan fill="#516381"> · groups into attacks</tspan></text>
+    <rect x="860" y="176" width="290" height="44" rx="9" fill="#fff" stroke="#1f6bd6"/><text x="876" y="203"><tspan font-weight="700">🔬 Endpoint Analysis</tspan><tspan fill="#516381"> · forensics + response</tspan></text>
+    <rect x="860" y="234" width="290" height="44" rx="9" fill="#fff" stroke="#1d2a3e"/><text x="876" y="261"><tspan font-weight="700">🎛️ Rule Tuning</tspan><tspan fill="#516381"> · exceptions for noisy rules</tspan></text>
+    <rect x="860" y="292" width="290" height="44" rx="9" fill="#fff" stroke="#1d2a3e"/><text x="876" y="319"><tspan font-weight="700">🔎 Hunt + 🛡️ Coverage</tspan><tspan fill="#516381"> · threat intel → rules</tspan></text>
+  </g>
+  <path d="M1005 104 L1005 114" stroke="#1f6bd6" stroke-width="2" marker-end="url(#arb)"/><path d="M1005 162 L1005 172" stroke="#1f6bd6" stroke-width="2" marker-end="url(#arb)"/>
+  <path d="M780 300 L854 84" stroke="#516381" stroke-width="2" fill="none" marker-end="url(#ar)"/><text x="772" y="220" fill="#516381" transform="rotate(-71 800 220)">alerts</text>
+  <rect x="860" y="364" width="290" height="80" rx="9" fill="#e3f4ef" stroke="#00826e" stroke-width="1.5"/><text x="876" y="390" font-weight="700" fill="#00826e">Proposed actions</text>
+  <text x="876" y="411" fill="#1d2a3e">Respond · Configure · Investigate</text><text x="876" y="430" fill="#1d2a3e">Closed (handled automatically)</text>
+  <path d="M1005 336 L1005 358" stroke="#516381" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="860" y="466" width="290" height="60" rx="9" fill="#fff4d6" stroke="#e0b100" stroke-width="1.5"/><text x="876" y="492" font-weight="700">👤 You approve</text><text x="876" y="512" fill="#516381">e.g. "Isolate host web-prod01"</text>
+  <path d="M1005 444 L1005 460" stroke="#516381" stroke-width="2" marker-end="url(#ar)"/>
+  <path d="M1005 526 L1005 585 L450 585 L450 282 L416 282" stroke="#1f6bd6" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arb)"/>
+  <text x="728" y="610" fill="#1f6bd6" font-weight="600" text-anchor="middle">After approval, Elastic Defend isolates the host (a real response action)</text>
+</svg>
+</div>
+<p style="margin-top:14px">The panel only talks to two things: the VMs (through <code>multipass</code>) and the Elastic project (Kibana and Elasticsearch APIs, with the API key in <code>.env</code>). It never exposes anything outside <code>localhost</code>.</p>
+</section>
+
+<section id="flow">
+<h2>From attack to decision</h2>
+<p>What happens after you press <b>Launch</b> on a scenario, with typical timings. With <b>Run AlertZero automatically</b> on, steps 4 and 5 are triggered for you; otherwise they happen on the Workers' own schedule (Triage every 15 min, Attack Discovery every hour).</p>
+<ul class="timeline">
+  <li><span class="t">0 s</span><span class="d"></span><div class="x"><b>The attack runs</b><span>The panel runs <code>09_scenarios.sh run &lt;id&gt;</code>. The attacker host (or a step on the victim) executes the technique: 10–40 seconds.</span></div></li>
+  <li><span class="t">seconds</span><span class="d"></span><div class="x"><b>Elastic Defend sees it</b><span>Process, file and network events stream to Elastic. Defend's own behavior rules raise “Malicious Behavior Detection Alert: …” almost immediately; they surface as alerts with the next rule run.</span></div></li>
+  <li><span class="t">~5 min</span><span class="d"></span><div class="x"><b>Detection rules fire</b><span>The prebuilt rules run every 5 minutes over the new events. The “Detections on &lt;host&gt;” box in the Activity panel fills up.</span></div></li>
+  <li><span class="t">~6–10 min</span><span class="d"></span><div class="x"><b>Alert Triage</b><span>Each alert gets a verdict tag (true positive, false positive, inconclusive) with its reasoning. False positives above the 0.85 confidence threshold are closed and appear under <b>Closed</b>.</span></div></li>
+  <li><span class="t">~10–15 min</span><span class="d"></span><div class="x"><b>Attack Discovery → Endpoint Analysis</b><span>True positives are grouped into one attack story. Because it is an attack, Endpoint Analysis investigates the host and proposes a response (isolate host, kill process) under <b>Respond</b>.</span></div></li>
+  <li><span class="t">live</span><span class="d"></span><div class="x"><b>You decide</b><span>Endpoint Analysis is set to <b>Manual</b>, so nothing is isolated until you approve. Approving isolates the host for real through Defend (visible in Endpoints; “Clean up victims” releases it).</span></div></li>
+</ul>
+<div class="callout"><b>Why do timings vary?</b> Detection rules run on a 5-minute schedule, Attack Discovery only looks at the 100 newest <i>open</i> alerts (so noise must be closed by Triage first), and every Worker step that calls the LLM takes 10–60 seconds. Launch your live scenario early and come back to it.</div>
+</section>
+
+<section id="workers">
+<h2>AlertZero Workers</h2>
+<p>Each Worker is a managed workflow in the project (visible under Workflows). Autonomy is set per Worker in Security → AlertZero → Workers, by a person in the UI.</p>
+<table>
+<tr><th>Worker</th><th>What it does</th><th>Demo autonomy</th><th>Schedule</th><th>Shows up in</th></tr>
+<tr><td class="n">🧠 Alert Triage</td><td>Classifies every alert as true/false positive with evidence; closes confident false positives.</td><td>Supervised</td><td>15 min</td><td>Closed, alert tags</td></tr>
+<tr><td class="n">🧩 Attack Discovery</td><td>Groups related true positives into attack stories and hands them to Endpoint Analysis.</td><td>Supervised</td><td>1 h</td><td>Attack Discovery, Investigate</td></tr>
+<tr><td class="n">🔬 Endpoint Analysis</td><td>Forensics on the host; proposes isolation or killing processes.</td><td><b>Manual</b> (the human-on-the-loop moment)</td><td>on demand</td><td>Respond</td></tr>
+<tr><td class="n">🎛️ Rule Tuning</td><td>Finds noisy rules and proposes scoped exceptions, with a backtest.</td><td>Assisted</td><td>1 h</td><td>Configure</td></tr>
+<tr><td class="n">🛡️ Rule Coverage</td><td>Compares threat intel with enabled rules; proposes enabling or creating rules.</td><td>Assisted</td><td>1 h</td><td>Configure</td></tr>
+<tr><td class="n">🔎 Threat Hunt</td><td>Turns threat reports (Elastic Security Labs, CISA, CERTs…) into hunts over the telemetry.</td><td>Manual</td><td>4 h</td><td>Respond / Investigate</td></tr>
+</table>
+<div class="callout warn"><b>Never change Worker settings through the API on Serverless.</b> Enable Workers and set autonomy only in the Kibana UI. API changes broke the scheduled runs before (authentication errors) and paged the IAM team.</div>
+</section>
+
+<section id="lab">
+<h2>The lab hosts</h2>
+<table>
+<tr><th>Host</th><th>IP</th><th>Plays the role of</th><th>Useful facts</th></tr>
+<tr><td><span class="chip">dev-ws01</span></td><td>.12</td><td>A developer's laptop</td><td>User <code>mgarcia</code>, Node/npm, project <code>payments-portal</code>, fake AWS/npm/GitHub credentials</td></tr>
+<tr><td><span class="chip">ci-build01</span></td><td>.13</td><td>CI server</td><td>User <code>jenkins</code> with passwordless sudo, CI/CD deploy key</td></tr>
+<tr><td><span class="chip">web-prod01</span></td><td>.15</td><td>Public web server</td><td>nginx; user <code>deploy</code> with a weak password and a risky sudo rule</td></tr>
+<tr><td><span class="chip">db-prod01</span></td><td>.14</td><td>Production database</td><td>PostgreSQL, finance backups in <code>/srv/backups</code></td></tr>
+<tr><td><span class="chip">ext-host</span></td><td>.16</td><td>The attacker on the internet</td><td>Fake C2 on :8080, listener on :4444, no Elastic Agent</td></tr>
+</table>
+<p>All four servers share the Fleet policy <b>AlertZero Demo - Linux Servers</b>: Elastic Defend (detect mode), System, Osquery Manager and Auditd Manager.</p>
+</section>
+
+<section id="stories">
+<h2>Attacks and noise</h2>
+<div class="cards two">
+  <div class="c"><div class="ic">📦</div><h4>Campaign A · Poisoned npm package</h4><p>A trojanized npm package's postinstall drops a RAT on dev-ws01 (persistence via cron, systemd and .bashrc), which steals credentials, opens reverse shells and uses the stolen SSH key to reach ci-build01, where it creates a backdoor user. Driven through tasks on the fake C2.</p></div>
+  <div class="c"><div class="ic">🔐</div><h4>Campaign B · Linux ransomware</h4><p>SSH brute force on web-prod01, login as <code>deploy</code>, root through a misconfigured <code>sudo find</code>, defense evasion, a jump to db-prod01, exfiltration of finance backups and encryption to <code>.zlck</code> with a ransom note.</p></div>
+  <div class="c"><div class="ic">⛏️</div><h4>Campaign C · Fleet-wide cryptominer (optional)</h4><p>Jenkins RCE leaks the CI/CD deploy key, the RAT is pushed to all 4 servers and a disguised miner starts everywhere. Not part of “Prepare demo”; it leaves implants running until “Clean up victims”.</p></div>
+  <div class="c"><div class="ic">🛠️</div><h4>IT noise · acme-cfgmgmt</h4><p>A legitimate configuration-management tool (like Puppet) rewrites sudoers, cron, SSH keys and a systemd unit on all servers, from cron, with a “Managed by” header. It triggers the <i>same rules</i> as the attackers — that is the point: Triage closes these and keeps the attacker's.</p></div>
+</div>
+<p>“Prepare demo from scratch” runs campaigns A and B plus the IT noise, so the demo starts with a realistic wall of mixed alerts.</p>
+</section>
+
+<section id="scenarios">
+<h2>Scenario catalogue</h2>
+<p>Short, single-technique attacks for live use. Each was validated against the enabled rules; the list below shows the rules it actually triggered.</p>
+<div id="sc">Loading…</div>
+</section>
+
+<section id="day">
+<h2>Demo-day runbook</h2>
+<ul class="timeline">
+  <li><span class="t">T-60</span><span class="d"></span><div class="x"><b>Prepare demo from scratch</b><span>Lab operations → Before the demo. Takes 25–35 min and ends with proposals in Closed, Respond and Configure.</span></div></li>
+  <li><span class="t">T-20</span><span class="d"></span><div class="x"><b>Pre-flight check</b><span>Must say GO or GO with warnings. Create the escalation in AlertZero for the collaboration act. Do not approve anything in Respond.</span></div></li>
+  <li><span class="t">T-0</span><span class="d"></span><div class="x"><b>Turn presenter mode off</b><span>Then share your screen. Launch one scenario early (with “Run AlertZero automatically”) and come back to it at the end.</span></div></li>
+  <li><span class="t">After</span><span class="d"></span><div class="x"><b>Shut down lab</b><span>Powers off the VMs; the AlertZero state stays for next time.</span></div></li>
+</ul>
+<p>The full talk track (acts, what to say, objections) is in <code>docs/DEMO_SCRIPT.md</code>; the step-by-step runbook in <code>README.md</code>.</p>
+</section>
+
+<section id="trouble">
+<h2>Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Why</th><th>Fix</th></tr>
+<tr><td>Lab tile shows fewer than 4 agents</td><td>VMs stopped (Mac restarted) or an agent is reconnecting</td><td>Start lab VMs; wait 1–2 min. Still offline: <code>multipass restart az-&lt;vm&gt;</code></td></tr>
+<tr><td>No detections after a scenario</td><td>Rules run every 5 minutes</td><td>Wait one cycle; check “Alerts in the last hour”</td></tr>
+<tr><td>Respond is empty</td><td>Attack Discovery hasn't run since the attack, or noise filled its 100-alert window</td><td>Run Alert Triage, then Attack Discovery; allow 10 min</td></tr>
+<tr><td>Closed has no false positives</td><td>No IT noise yet</td><td>IT noise: one burst → wait 5 min → Alert Triage</td></tr>
+<tr><td>Many similar attacks in Attack Discovery</td><td>Several attacks or leftovers running at once</td><td>Clean up victims; next time launch one scenario at a time</td></tr>
+<tr><td>Workers report authentication errors</td><td>Worker settings were changed outside the UI</td><td>Turn each Worker off and on in Security → AlertZero</td></tr>
+<tr><td>A host stays isolated after a rehearsal</td><td>You approved an isolation</td><td>Clean up victims (releases it)</td></tr>
+</table>
+</section>
+
+<section id="safety">
+<h2>Safety and realism</h2>
+<p>Everything is simulated but the telemetry is real. The “malware” is a copy of <code>python3</code> running benign scripts; the C2 is a small local HTTP server; credentials are fake (<code>AKIAZZDEMO…</code>, <code>npm_DEMO…</code>); the network is host-only, so nothing leaves the Mac. Elastic Defend is in <b>detect</b> mode so attacks run to completion and generate the full story. Every scenario and campaign has a clean-up.</p>
+</section>
+
+<section id="files">
+<h2>Under the hood</h2>
+<details><summary>Where things live</summary><ul>
+<li><code>scripts/panel.sh</code> starts this platform; <code>scripts/panel/server.py</code> runs only a fixed list of actions.</li>
+<li><code>scripts/09_scenarios.sh</code> + <code>scripts/scenarios.json</code>: the scenario catalogue (text, validated rules, talking points).</li>
+<li><code>scripts/02_…</code>, <code>03_…</code>, <code>08_…</code>: campaigns A, B, C. <code>04_fp_noise.sh</code>: the IT noise.</li>
+<li><code>scripts/demo_start.sh</code>, <code>demo_check.sh</code>, <code>demo_stop.sh</code>, <code>98_reset_alertzero.sh</code>, <code>99_restore_victims.sh</code>: lab operations.</li>
+<li><code>logs/panel/</code>: one log per action launched from the panel.</li>
+<li><code>CLAUDE.md</code>: internal APIs and gotchas, for whoever maintains the lab.</li>
+</ul></details>
+<details><summary>Where AlertZero keeps its state (what “Reset AlertZero” deletes)</summary><ul>
+<li>Alerts: <code>.alerts-security.alerts-default</code> · Attack discoveries: <code>.adhoc.alerts-security.attack.discovery.alerts-default</code></li>
+<li>Proposals: <code>.kibana-proposals-*</code> · Investigations: <code>ai-index-idx-security-investigations</code></li>
+<li>Attack fingerprints (deduplication): <code>ai-index-idx-security-attack-fingerprints</code> · Impact: <code>.kibana-investigation-impact-*</code></li>
+</ul></details>
+</section>
+</main>
+</div>
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+fetch("/api/config").then(r=>r.json()).then(c=>{
+  document.getElementById("sc").innerHTML = `<table><tr><th>Scenario</th><th>Host</th><th>Tactics</th><th>What happens</th></tr>` +
+    c.scenarios.map(s=>`<tr><td class="n">${s.icon||""} <b>${esc(s.title)}</b><br><span style="color:#516381;font-size:13px">${esc(s.duration)} · ~${s.alert_count||"?"} alerts</span></td>
+      <td><span class="chip">${esc(s.host)}</span></td><td style="font-size:13.5px">${(s.tactics||[]).map(esc).join(", ")}</td>
+      <td>${esc(s.description)}<details><summary>${(s.expected_rules||[]).length} rules it triggers</summary><ul>${(s.expected_rules||[]).map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details></td></tr>`).join("") + `</table>`;
+}).catch(()=>{document.getElementById("sc").textContent="Open this page from the demo platform to load the catalogue.";});
+</script>
+</body>
+</html>

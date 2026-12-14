@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlertZero Demo Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1f6bd6; --blue-dark:#1557b8; --blue-ink:#ffffff; --teal:#48d1c0;
+  --ink:#1d2a3e; --muted:#516381; --line:#1d2a3e; --soft-line:#d3dae6; --bg:#ffffff; --bg2:#f6f9fc;
+  --chip:#e9f0fb; --chip-ink:#1f5bb6; --ok:#00826e; --warn:#a66a00; --bad:#bd271e; --run:#1f6bd6;
+  --term:#0f1724; --term-ink:#d4dcea; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+
+/* hero */
+.hero{background:var(--blue);color:var(--blue-ink);text-align:center;padding:42px 16px 92px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.22em;font-size:14px;text-transform:uppercase}
+.mark{width:34px;height:34px}
+.hero h1{font-size:44px;line-height:1.1;margin:18px 0 12px;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:0 auto;max-width:720px;font-size:18px;opacity:.95}
+.bar{width:84px;height:3px;background:var(--teal);border-radius:2px;margin:26px auto 0}
+.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.links a{color:#fff;text-decoration:none;font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,.55);padding:5px 12px;border-radius:999px}
+.links a:hover{background:rgba(255,255,255,.12)}
+.ptoggle{position:absolute;top:16px;right:18px;display:flex;align-items:center;gap:10px;color:#fff;font-size:13.5px;font-weight:600;cursor:pointer;user-select:none;border:1.5px solid rgba(255,255,255,.6);border-radius:999px;padding:6px 8px 6px 14px;background:rgba(255,255,255,.08)}
+.ptoggle:hover{background:rgba(255,255,255,.16)}
+.ptoggle input{display:none}
+.ptoggle .tr{width:36px;height:20px;border-radius:10px;background:rgba(255,255,255,.35);position:relative;transition:.2s}
+.ptoggle .tr:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.ptoggle input:checked+.tr{background:var(--teal)}
+.ptoggle input:checked+.tr:after{left:18px}
+.ptoggle kbd{font:11px Inter,sans-serif;border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:0 5px;opacity:.8}
+.banner{display:none;position:sticky;top:0;z-index:15;background:#fff4d6;border-bottom:1.5px solid #e0b100;color:#4b3b00;font-size:14px;padding:9px 16px;text-align:center}
+body.presenter .banner{display:block}
+.banner a,.banner button{color:#7a4d00;font-weight:600;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:0;margin-left:10px}
+.phase{margin-top:26px}
+.phase:first-child{margin-top:0}
+.phase h3{font-size:16px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.phase h3 small{font-weight:500;color:var(--muted);font-size:13.5px}
+.phase .grid{margin-top:12px}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 8px;margin-right:6px}
+.b-read{background:#e3f4ef;color:var(--ok)}.b-change{background:#fdf2dc;color:var(--warn)}.b-wipe{background:#fde8e7;color:var(--bad)}
+.dur{font-size:12.5px;color:var(--muted)}
+.kv{font-size:13.5px;margin-top:10px;color:#2f3d55}
+.kv b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.opcard{border:1.5px solid var(--line);border-radius:var(--radius);padding:20px;background:#fff;display:flex;flex-direction:column;min-width:0}
+.opcard .top{display:flex;gap:12px;align-items:center}
+.opcard .ic{font-size:28px}
+.opcard h4{margin:0;font-size:16.5px}
+.opcard .meta2{margin-top:8px}
+.opcard .foot{margin-top:auto;padding-top:16px}
+.notes b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:#7a5d00;margin-bottom:3px}
+
+/* stats */
+.wrap{max-width:1600px;margin:0 auto;padding:0 32px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin-top:-58px;position:relative}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-height:96px}
+.stat.click{cursor:pointer}.stat.click:hover{border-color:var(--blue)}
+.stat .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:7px}
+.stat .v{font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat .s{font-size:13px;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--soft-line);flex:none}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}.dot.run{background:var(--run);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* sections */
+section.block{margin-top:56px}
+.sechead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sectitle{display:inline-block;font-size:14px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--muted);padding-bottom:10px;border-bottom:3px solid var(--teal);margin:0}
+.secsub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:80ch}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.obtn{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.obtn:hover{border-color:var(--blue);color:var(--blue)}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;cursor:pointer;user-select:none;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px}
+.switch input{display:none}
+.switch .tr{width:38px;height:22px;border-radius:11px;background:var(--soft-line);position:relative;transition:.2s;flex:none}
+.switch .tr:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch input:checked+.tr{background:var(--blue)}
+.switch input:checked+.tr:after{left:19px}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card{border:1.5px solid var(--line);border-radius:var(--radius);padding:26px 26px 26px;display:flex;flex-direction:column;background:#fff;min-width:0}
+.card .ic{font-size:40px;line-height:1;height:46px}
+.card h3{font-size:20px;line-height:1.3;margin:18px 0 10px;font-weight:700}
+.card p{margin:0;color:#2f3d55;font-size:15px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--chip);color:var(--chip-ink);border-radius:6px;padding:3px 10px;font:13px "Roboto Mono",ui-monospace,Menlo,monospace}
+.chip.t{background:var(--bg2);color:var(--muted);font-family:Inter,sans-serif;font-size:12.5px}
+.card .foot{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
+.launch{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:13px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:8px;width:100%}
+.launch:hover{background:var(--blue-dark)}
+.launch:disabled{background:#8fb1e6;cursor:default}
+.launch.small{font-size:14.5px;padding:10px 12px}
+.minor{display:flex;justify-content:space-between;font-size:13px}
+.minor button{background:none;border:0;padding:0;color:var(--blue);font:inherit;cursor:pointer}
+.minor button:hover{text-decoration:underline}
+.minor span{color:var(--muted)}
+.card.compact{padding:20px}
+.card.compact .ic{font-size:30px;height:34px}
+.card.compact h3{font-size:17px;margin:12px 0 6px}
+.card.compact p{font-size:14px}
+
+/* presenter-only */
+.pres{display:none}
+body.presenter .pres{display:block}
+.notes{background:#fff8e1;border:1px dashed #d9a400;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#4b3b00;margin-top:14px}
+.notes details summary{cursor:pointer;color:#7a5d00;margin-top:6px}
+.notes ul{margin:6px 0 0;padding-left:18px}
+.ops{border:1.5px dashed var(--soft-line);border-radius:var(--radius);padding:22px;background:var(--bg2)}
+
+footer{color:var(--muted);font-size:13px;text-align:center;padding:48px 16px 120px}
+
+/* activity drawer */
+.drawer{position:fixed;right:20px;bottom:20px;width:min(620px,calc(100vw - 40px));max-height:min(78vh,760px);background:#fff;border:1.5px solid var(--line);border-radius:var(--radius);box-shadow:0 18px 48px rgba(16,32,64,.25);display:flex;flex-direction:column;z-index:20;overflow:hidden}
+.drawer.min{max-height:none}
+.drawer.min .dbody{display:none}
+.dhead{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1.5px solid var(--soft-line);cursor:pointer}
+.drawer.min .dhead{border-bottom:0}
+.dhead .ttl{font-weight:700;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.dhead .ttl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iconbtn{background:none;border:1.5px solid var(--soft-line);border-radius:8px;padding:3px 9px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+.iconbtn.stop{border-color:var(--bad);color:var(--bad)}
+.dbody{display:flex;flex-direction:column;min-height:0;flex:1}
+.jobs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;border-bottom:1px solid var(--soft-line);flex:none}
+.job{border:1.5px solid var(--soft-line);border-radius:999px;padding:3px 11px;font-size:12.5px;white-space:nowrap;cursor:pointer;display:flex;gap:6px;align-items:center}
+.job.on{border-color:var(--blue);color:var(--blue)}
+.meta{padding:8px 16px;font-size:13px;color:var(--muted);flex:none}
+.detect{padding:4px 16px 12px;flex:none;max-height:34vh;overflow:auto}
+.detect h4{margin:4px 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.detect h4 small{font-weight:500;color:var(--muted);font-size:12.5px}
+.verd{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.verd span{font-size:12.5px;border-radius:6px;padding:2px 8px;font-weight:600}
+.v-tp{background:#fde8e7;color:var(--bad)}.v-fp{background:#e3f4ef;color:var(--ok)}.v-in{background:#fdf2dc;color:var(--warn)}
+.rules{list-style:none;margin:0;padding:0;font-size:13.5px}
+.rules li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--bg2)}
+.rules li b{font-variant-numeric:tabular-nums;color:var(--blue)}
+.wait{color:var(--muted);font-size:13.5px;display:flex;gap:8px;align-items:center}
+pre.log{margin:0;background:var(--term);color:var(--term-ink);font:12px/1.55 "Roboto Mono",ui-monospace,Menlo,monospace;padding:12px 14px;overflow:auto;white-space:pre-wrap;word-break:break-word;flex:1;min-height:140px}
+.logtoggle{font-size:12.5px;color:var(--blue);background:none;border:0;cursor:pointer;padding:6px 16px;text-align:left;flex:none}
+
+dialog{border:1.5px solid var(--line);border-radius:var(--radius);padding:24px;max-width:620px;width:92vw;color:var(--ink)}
+dialog::backdrop{background:rgba(16,32,64,.35)}
+dialog h3{margin:0 0 12px}
+dialog ul{padding-left:20px;margin:0 0 18px}
+#toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:90vw}
+#toast.show{opacity:1}
+
+@media (max-width:1300px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.five{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:900px){.grid,.grid.three,.grid.five{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:34px}}
+@media (max-width:600px){.wrap{padding:0 16px}.grid,.grid.three,.grid.five,.stats{grid-template-columns:1fr}.hero{padding:32px 16px 80px}.hero p{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="banner" id="pbanner">🎤 <b>Presenter mode is on</b> — talking points and lab operations are visible. Turn it off (or press P) before sharing your screen.<a href="/guide" target="_blank">📘 How this demo works</a><button id="toops">🧰 Lab operations</button></div>
+<header class="hero">
+  <label class="ptoggle" title="Shows talking points, lab operations and the technical guide. Turn it off before sharing your screen."><span>Presenter mode</span><kbd>P</kbd><input type="checkbox" id="ptoggle"><span class="tr"></span></label>
+  <div class="eyebrow">
+    <svg class="mark" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15.5" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><circle cx="17" cy="17" r="10" fill="rgba(72,209,192,.35)"/><circle cx="17" cy="17" r="5" fill="#48d1c0"/></svg>
+    Elastic Security
+  </div>
+  <h1>AlertZero Demo Platform</h1>
+  <p>Launch a realistic attack on a live Linux estate, then watch AlertZero triage, correlate and respond — with a human on the loop.</p>
+  <div class="bar"></div>
+  <div class="links" id="links"></div>
+</header>
+
+<div class="wrap">
+  <div class="stats" id="stats"></div>
+
+  <section class="block">
+    <div class="sechead">
+      <div><h2 class="sectitle">Choose an attack scenario</h2>
+        <p class="secsub">Short, focused attacks — each one lights up a different family of detections. Alerts appear within about 5 minutes.</p></div>
+      <div class="tools">
+        <label class="switch" title="After the attack, wait one rule cycle and run Alert Triage + Attack Discovery automatically"><input type="checkbox" id="live"><span class="tr"></span>Run AlertZero automatically</label>
+        <button class="obtn" id="refresh">Refresh</button>
+      </div>
+    </div>
+    <div class="grid" id="scen"></div>
+  </section>
+
+  <section class="block">
+    <div class="sechead"><div><h2 class="sectitle">Full attack campaigns</h2>
+      <p class="secsub">Multi-stage intrusions that span several hosts — the stories Attack Discovery reconstructs end to end.</p></div></div>
+    <div class="grid three" id="camp"></div>
+  </section>
+
+  <section class="block">
+    <div class="sechead"><div><h2 class="sectitle">Run AlertZero workers now</h2>
+      <p class="secsub">Workers run on their own schedule. Trigger one now to skip the wait; results show up in AlertZero within minutes.</p></div></div>
+    <div class="grid five" id="watch"></div>
+  </section>
+
+  <section class="block pres" id="opsblock">
+    <div class="sechead"><div><h2 class="sectitle">Lab operations</h2>
+      <p class="secsub">Presenter only. Everything you need to prepare, check, run and tidy up the lab. Badges show the impact: <span class="badge b-read">Read-only</span> changes nothing, <span class="badge b-change">Changes the lab</span> acts on the VMs, <span class="badge b-wipe">Wipes data</span> deletes AlertZero state. New here? Read <a href="/guide" target="_blank">How this demo works</a>.</p></div></div>
+    <div class="ops" id="ops"></div>
+  </section>
+</div>
+<footer>AlertZero demo lab · all attacks are harmless simulations on isolated lab VMs · Elastic Defend in detect mode</footer>
+
+<div class="drawer min" id="drawer" style="display:none">
+  <div class="dhead" id="dhead">
+    <div class="ttl"><span class="dot" id="ddot"></span><span id="dtitle">Activity</span></div>
+    <button class="iconbtn stop" id="stop" style="display:none">Stop</button>
+    <button class="iconbtn" id="dmin">Minimize</button>
+  </div>
+  <div class="dbody">
+    <div class="jobs" id="jobs"></div>
+    <div class="meta" id="meta"></div>
+    <div class="detect" id="detect" style="display:none"></div>
+    <button class="logtoggle" id="logtoggle">Hide console</button>
+    <pre class="log" id="log"></pre>
+  </div>
+</div>
+<dialog id="dlg"><h3 id="dlgt"></h3><ul id="dlgl"></ul><form method="dialog"><button class="obtn">Close</button></form></dialog>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {get(k,d){try{return localStorage.getItem(k) ?? d}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let CFG=null, JOBS=[], SEL=null, LOGFROM=0, alertTimer=null;
+
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3800);}
+async function api(path, body){const r=await fetch(path, body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||r.statusText); return j;}
+
+/* presenter mode */
+function setPresenter(on){document.body.classList.toggle("presenter",on);store.set("az-presenter",on?"1":"");const c=document.getElementById("ptoggle");if(c)c.checked=on;}
+setPresenter(!!store.get("az-presenter","") || /[?&]presenter=1/.test(location.search));
+$("#ptoggle").onchange=e=>setPresenter(e.target.checked);
+$("#toops").onclick=()=>$("#opsblock").scrollIntoView({behavior:"smooth"});
+document.addEventListener("keydown",e=>{if((e.key==="p"||e.key==="P")&&!e.metaKey&&!e.ctrlKey&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))setPresenter(!document.body.classList.contains("presenter"));});
+$("#live").checked=!!store.get("az-live",""); $("#live").onchange=e=>store.set("az-live",e.target.checked?"1":"");
+
+const running = id => JOBS.some(j=>j.running&&j.action===id);
+function btn(id,label,cls="launch",confirmMsg=""){const r=running(id);
+  return `<button class="${cls}" data-run="${id}" data-confirm="${esc(confirmMsg)}" ${r?"disabled":""}>${r?"Running…":"▶ "+label}</button>`;}
+
+function render(){
+  $("#scen").innerHTML = CFG.scenarios.map(s=>`<div class="card">
+    <div class="ic">${s.icon||"⚡"}</div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p>
+    <div class="chips"><span class="chip">${esc(s.host)}</span>${(s.tactics||[]).map(t=>`<span class="chip t">${esc(t)}</span>`).join("")}</div>
+    <div class="notes pres"><b>Talking point</b>${esc(s.notes||"")}${(s.expected_rules||[]).length?`<details><summary>${s.expected_rules.length} rules · ~${s.alert_count||"?"} alerts</summary><ul>${s.expected_rules.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></details>`:""}</div>
+    <div class="foot">${btn("sc_"+s.id,"Launch")}
+      <div class="minor"><span>${esc(s.duration||"")}</span><button data-run="scclean_${s.id}">Clean up</button></div></div></div>`).join("");
+  const acts = g => CFG.actions.filter(a=>a.group===g);
+  $("#camp").innerHTML = acts("camp").map(a=>`<div class="card"><div class="ic">${a.icon}</div><h3>${esc(a.label)}</h3><p>${esc(a.desc)}</p>
+    <div class="foot">${btn(a.id,"Launch","launch",a.confirm)}</div></div>`).join("");
+  $("#watch").innerHTML = acts("watch").map(a=>`<div class="card compact"><div class="ic">${a.icon}</div><h3>${esc(a.label)}</h3><p>${esc(a.desc)}</p>
+    <div class="foot">${btn(a.id,"Run now","launch small")}</div></div>`).join("");
+  const PH=[["before","Before the demo","prepare and check"],["during","During the demo","when something is missing"],["after","After the demo","tidy up and power off"],["maint","Maintenance","rarely needed"]];
+  const BADGE={read:["b-read","Read-only"],change:["b-change","Changes the lab"],wipe:["b-wipe","Wipes data"]};
+  $("#ops").innerHTML = PH.map(([ph,t,sub])=>`<div class="phase"><h3>${t} <small>${sub}</small></h3><div class="grid three">`+
+    acts("ops").filter(a=>a.phase===ph).map(a=>`<div class="opcard"><div class="top"><span class="ic">${a.icon}</span><h4>${esc(a.label)}</h4></div>
+      <div class="meta2"><span class="badge ${BADGE[a.impact][0]}">${BADGE[a.impact][1]}</span><span class="dur">⏱ ${esc(a.duration)}</span></div>
+      <div class="kv"><b>What it does</b>${esc(a.desc)}</div><div class="kv"><b>Use it when</b>${esc(a.when)}</div>
+      <div class="foot">${btn(a.id,"Run","launch small",a.confirm)}</div></div>`).join("")+`</div></div>`).join("");
+  document.querySelectorAll("[data-run]").forEach(b=>b.onclick=()=>run(b.dataset.run,b.dataset.confirm));
+}
+function syncButtons(){ if([...document.querySelectorAll("button.launch[data-run]")].some(b=>running(b.dataset.run)!==b.disabled)) render(); }
+
+async function run(id, confirmMsg){
+  if(confirmMsg && !confirm(confirmMsg)) return;
+  const live = id.startsWith("sc_") && $("#live").checked;
+  try{ const j=await api("/api/run",{action:id,live}); toast("Launched: "+j.label); await refreshJobs(); selectJob(j.id,true); }
+  catch(e){ toast(e.message); }
+}
+
+/* drawer */
+const fmtT = ts => new Date(ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const dur = j => {const s=Math.round((j.ended||Date.now()/1000)-j.started); return s<60? s+"s" : Math.floor(s/60)+"m "+(s%60)+"s";};
+const jdot = j => j.running?"run":(j.rc===0?"ok":"bad");
+function openDrawer(expand){const d=$("#drawer"); d.style.display=""; if(expand) d.classList.remove("min"); $("#dmin").textContent=d.classList.contains("min")?"Open":"Minimize";}
+$("#dhead").onclick=e=>{ if(e.target.id==="stop") return; $("#drawer").classList.toggle("min"); openDrawer(false); };
+$("#stop").onclick=async e=>{ e.stopPropagation(); if(SEL && confirm("Stop this action?")){ await api(`/api/jobs/${SEL}/stop`,{}); toast("Stopping…"); } };
+let showLog = store.get("az-log","0")==="1";  // console hidden by default: the customer sees Detections, not script output
+function applyLog(){ $("#log").style.display=showLog?"":"none"; $("#logtoggle").textContent=showLog?"Hide console":"Show console"; }
+$("#logtoggle").onclick=()=>{showLog=!showLog; store.set("az-log",showLog?"1":"0"); applyLog();}; applyLog();
+
+async function refreshJobs(){
+  JOBS = await api("/api/jobs").catch(()=>JOBS);
+  if(JOBS.length) openDrawer(false);
+  $("#jobs").innerHTML = JOBS.slice(0,25).map(j=>`<span class="job ${j.id===SEL?"on":""}" data-id="${j.id}"><span class="dot ${jdot(j)}"></span>${j.icon||""} ${esc(j.label)} · ${fmtT(j.started)}</span>`).join("");
+  $("#jobs").querySelectorAll(".job").forEach(e=>e.onclick=()=>selectJob(e.dataset.id,true));
+  const r = JOBS.filter(j=>j.running).length;
+  if(!SEL && JOBS[0]) selectJob(JOBS[0].id,/[?&]activity=1/.test(location.search));
+  syncButtons();
+  if($("#drawer").classList.contains("min")) $("#dtitle").textContent = r ? `Activity · ${r} running` : "Activity";
+}
+function selectJob(id, expand){
+  SEL=id; LOGFROM=0; $("#log").textContent=""; $("#detect").style.display="none"; clearInterval(alertTimer);
+  document.querySelectorAll(".job").forEach(e=>e.classList.toggle("on",e.dataset.id===id));
+  openDrawer(expand);
+  const j=JOBS.find(x=>x.id===id); if(j&&j.host){ pollAlerts(); alertTimer=setInterval(pollAlerts,20000); }
+  pollLog();
+}
+async function pollLog(){
+  if(!SEL) return; const r=await api(`/api/jobs/${SEL}/log?from=${LOGFROM}`).catch(()=>null); if(!r) return;
+  const el=$("#log"), bottom=el.scrollHeight-el.scrollTop-el.clientHeight<40;
+  if(r.lines.length){ el.textContent+=r.lines.join(""); LOGFROM+=r.lines.length; if(bottom) el.scrollTop=el.scrollHeight; }
+  const j=r.info, min=$("#drawer").classList.contains("min");
+  $("#ddot").className="dot "+jdot(j);
+  if(!min) $("#dtitle").textContent=`${j.icon||""} ${j.label}`;
+  $("#meta").textContent = `${j.running?"Running":(j.rc===0?"Completed":"Failed (exit "+j.rc+")")} · ${dur(j)}${j.host?" · target "+j.host:""}`;
+  $("#stop").style.display=j.running?"":"none";
+}
+async function pollAlerts(){
+  if(!SEL) return; const r=await api(`/api/jobs/${SEL}/alerts`).catch(()=>null); if(!r||!r.host) return;
+  const v=r.verdicts||{}, box=$("#detect"); box.style.display="";
+  const verd = Object.keys(v).length ? `<div class="verd"><span class="v-tp">${v.true_positive||0} true positive</span><span class="v-fp">${v.false_positive||0} false positive</span><span class="v-in">${v.inconclusive||0} inconclusive</span></div>` : "";
+  box.innerHTML = `<h4>Detections on ${esc(r.host)} <small>${r.total} alert${r.total===1?"":"s"} · ${r.rules.length} rule${r.rules.length===1?"":"s"}</small></h4>` + verd +
+    (r.rules.length ? `<ul class="rules">${r.rules.map(x=>`<li><span>${esc(x.name)}</span><b>${x.n}</b></li>`).join("")}</ul>`
+      : `<div class="wait"><span class="dot run"></span>Waiting for detections — rules run every 5 minutes.</div>`);
+}
+
+/* stats */
+function stat(k,v,s,cls,pop){return `<div class="stat ${pop?"click":""}" ${pop?`data-pop="${pop}"`:""}><div class="k"><span class="dot ${cls}"></span>${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;}
+async function refreshState(){
+  const s=await api("/api/state").catch(()=>null); if(!s) return;
+  const vms=s.vms||{}, vr=Object.values(vms).filter(x=>x==="Running").length, ag=s.agents||{}, al=s.alerts||{}, P=k=>(s[k]||{}).total??0;
+  $("#stats").innerHTML =
+    stat("Lab", `${ag.online??0}/4`, `hosts protected by Elastic Defend · ${vr}/5 VMs up`, ag.online===4?"ok":"bad") +
+    stat("Alerts · 1 h", al.h1??0, "new in the last hour", "ok") +
+    stat("Alerts · 24 h", al.h24??0, `${al.rules??0} distinct detection rules`, "ok") +
+    stat("Attacks", (s.ad||{}).total??0, "reconstructed by Attack Discovery", (s.ad||{}).total?"ok":"warn", "ad") +
+    stat("Decisions", P("respond")+P("configure")+P("investigate"), `${P("respond")} respond · ${P("configure")} configure · ${P("investigate")} investigate`, P("respond")?"ok":"warn", "open") +
+    stat("Auto-closed", P("closed"), "handled by AlertZero", P("closed")?"ok":"warn", "closed");
+  $("#stats").querySelectorAll("[data-pop]").forEach(p=>p.onclick=()=>{
+    const k=p.dataset.pop; let title, items;
+    if(k==="open"){ title="Proposed decisions"; items=["respond","configure","investigate"].flatMap(c=>((s[c]||{}).titles||[]).map(t=>`${c[0].toUpperCase()+c.slice(1)} · ${t}`)); }
+    else { title = k==="ad" ? "Attacks reconstructed (latest)" : "Auto-closed (latest)"; items=(s[k]||{}).titles||[]; }
+    $("#dlgt").textContent=title; $("#dlgl").innerHTML=items.map(t=>`<li>${esc(t)}</li>`).join("")||"<li>Nothing yet</li>"; $("#dlg").showModal(); });
+}
+
+$("#refresh").onclick=()=>{refreshState(); toast("Refreshed");};
+(async function init(){
+  CFG=await api("/api/config");
+  $("#links").innerHTML=[["Kibana Security","/app/security"],["Alerts","/app/security/alerts"],["Attack Discovery","/app/security/attack_discovery"],["Endpoints","/app/security/administration/endpoints"],["Workflows","/app/workflows"]]
+    .map(([l,p])=>`<a href="${CFG.kb}${p}" target="_blank" rel="noopener">${l} ↗</a>`).join("");
+  render(); refreshState(); refreshJobs();
+  setInterval(refreshState,15000); setInterval(refreshJobs,3000); setInterval(pollLog,1000);
+})();
+</script>
+</body>
+</html>
